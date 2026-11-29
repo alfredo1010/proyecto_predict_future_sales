@@ -317,3 +317,23 @@ Registro de las decisiones del proyecto: **qué** se decidió, **quién**, **en 
 - El notebook 05 reconstruye la historia del mes 34, aplica el pipeline y recorta las predicciones a [0,20]. El CSV tiene 214,200 filas, sin nulos ni ID duplicados.
 - La cuadrícula histórica usa actividad contemporánea y la validación se reutilizó para selección de características; se documentan como limitaciones, no como problemas resueltos. La ingeniería histórica permanece fuera del PKL.
 - Se conservan código, salidas y modelos de la ejecución original; la revisión posterior añade documentación sin reentrenar.
+
+### DEC-019 — Revisión de los notebooks 04 y 05: pipeline del 03 como base, Ridge y controles calculados
+- **Fecha:** 2026-11-29
+- **Autor:** 25005795@galileo.edu
+- **Rama:** mario
+- **Sección del enunciado:** Proyecto #2, puntos 3 y 4
+- **Decisión:**
+  - El notebook 04 **carga `models/pipeline_preprocesamiento.pkl` (notebook 03)**, toma una copia sin ajustar (`clone`) y solo
+    agrega `item_id` a las columnas sin transformar, en lugar de reconstruir la receta a mano. El resultado es idéntico.
+  - Ridge usa `alpha` = 1, 10,000 y 1,000,000 (antes 0.1, 1 y 10, que daban el mismo RMSE). Las otras 12 configuraciones no cambian.
+  - Gráfica de comparación con nombre de modelo y configuración, título y eje; se exporta a `reports/figures/`.
+  - El notebook 05 se divide en pasos con explicación, comprueba que `par_lag_1` del mes 34 sea la venta del mes 33 (sin fuga)
+    y calcula en código los controles del CSV (antes estaban escritos a mano).
+  - 04 y 05 se reejecutan con el kernel `predict_future_sales` (conda).
+- **Justificación:** el enunciado (3.d) pide agregar el modelo como paso final del pipeline de preprocesamiento; partir del `.pkl`
+  del 03 lo hace trazable. Las tres configuraciones de Ridge no eran un ajuste real de hiperparámetros.
+- **Resultado:** la reejecución reproduce exactamente los RMSE de DEC-018 (LightGBM 31 hojas: 0.8249902) y un
+  `submission.csv` idéntico (diferencia máxima 0). Ridge pasa a 0.8726-0.8740 y sigue último.
+- **Alternativas descartadas:** cambiar el notebook 03 para incluir `item_id` (contradice la comprobación B del notebook 02 y DEC-017).
+- **Estado:** Complementa a DEC-018
