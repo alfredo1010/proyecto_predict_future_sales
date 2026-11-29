@@ -176,3 +176,11 @@ En VSCode abrir `notebooks/01_exploratory_data_analysis.ipynb`, seleccionar el k
     ├── modeling           <- Entrenamiento y predicción (etapas futuras)
     └── plots.py           <- Funciones de visualización
 ```
+
+## Proyecto 2 — Pipeline Predict Future Sales
+
+Los notebooks 02–05 cubren exploración de características, preprocesamiento, entrenamiento e inferencia. La ejecución conservada comparó 15 configuraciones en meses 0–26 / 27–33. LightGBM configuración 2 obtuvo RMSE 0.824990 y fue reajustado con meses 0–33. El notebook 05 generó 214,200 predicciones para el mes 34.
+
+Entregables: `models/pipeline_preprocesamiento.pkl`, `models/pipeline_preprocesamiento_final.pkl`, `models/pipeline_completo.pkl`, `reports/comparacion_modelos.csv` y `reports/submission.csv`. La preparación histórica se realiza en `construir_tabla_modelo()` antes del pipeline serializado. Véanse las limitaciones de validación en el notebook 04. No se dispone de puntuación oficial de Kaggle.
+
+Para reproducir, consultar `LEEME_EJECUCION.md`. No es necesario reentrenar para consultar los resultados guardados. No versionar `.venv` ni los datos crudos; los dos CSV de resultados sí se incluyen en la entrega.

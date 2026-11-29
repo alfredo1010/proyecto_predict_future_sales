@@ -310,3 +310,10 @@ Registro de las decisiones del proyecto: **qué** se decidió, **quién**, **en 
   el notebook (el `.pkl` no se podría abrir en otros notebooks); `SimpleImputer(add_indicator=True)` para la bandera (la
   escalaría); pasar `sales_train` al pipeline para reproducir 22,990 y 399 (el `.pkl` dejaría de ser autosuficiente).
 - **Estado:** Vigente (actualiza los valores de tope y mediana global de DEC-016)
+
+### DEC-018 — Entrenamiento, inferencia y alcance de validación
+- Se conserva la receta de DEC-017 y se incorpora `item_id` numérico en el notebook 04 para el requisito de identificación de producto, aun cuando la exploración previa mostró un posible deterioro del RMSE.
+- Se comparan cinco familias con tres configuraciones cada una, mediante RMSE temporal. LightGBM (31 hojas, 100 estimadores, tasa 0.1) gana con 0.824990 y se reajusta con meses 0–33.
+- El notebook 05 reconstruye la historia del mes 34, aplica el pipeline y recorta las predicciones a [0,20]. El CSV tiene 214,200 filas, sin nulos ni ID duplicados.
+- La cuadrícula histórica usa actividad contemporánea y la validación se reutilizó para selección de características; se documentan como limitaciones, no como problemas resueltos. La ingeniería histórica permanece fuera del PKL.
+- Se conservan código, salidas y modelos de la ejecución original; la revisión posterior añade documentación sin reentrenar.

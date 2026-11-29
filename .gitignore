@@ -204,3 +204,6 @@ cython_debug/
 
 # PyPI configuration file
 .pypirc
+# Resultados de Proyecto 2
+!/reports/comparacion_modelos.csv
+!/reports/submission.csv

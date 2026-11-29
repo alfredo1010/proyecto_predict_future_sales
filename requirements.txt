@@ -18,3 +18,7 @@ statsmodels
 tqdm
 typer
 -e .
+
+xgboost
+lightgbm
+catboost

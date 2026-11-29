@@ -119,3 +119,8 @@ class CodificadorFrecuencia(BaseEstimator, TransformerMixin):
 
     def get_feature_names_out(self, input_features=None):
         return np.asarray([f"{c}_frecuencia" for c in self.feature_names_in_], dtype=object)
+
+
+def a_float32(X):
+    """Representacion numerica comun para los estimadores."""
+    return np.asarray(X, dtype=np.float32)
