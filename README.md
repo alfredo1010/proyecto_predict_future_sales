@@ -35,16 +35,18 @@ Cada integrante trabaja en su propia rama y se integra a `main` vía Pull Reques
 | 3 | Visualizaciones clave, ACF/PACF y conclusiones | 8, 9 y 10 |
 
 Los bloques siguen el orden del enunciado (DEC-012). La sección 10 la redacta el responsable del bloque 3 y la
-revisan los tres. La asignación de los bloques 2 y 3 a integrantes está pendiente de definir. El enunciado completo está en [CLAUDE.md](CLAUDE.md).
+revisan los tres. Bloque 1: Alfredo · bloque 2: Marco · bloque 3: Mario. El enunciado completo está en [CLAUDE.md](CLAUDE.md).
 
 ## Estado del avance
 
 | Secciones | Estado | Responsable |
 |---|---|---|
-| 1 — Estructura y repositorio | ✅ (falta 1.f: screenshots del pull) | Alfredo |
+| 1 — Estructura y repositorio | ✅ Terminado (incluye screenshots del pull) | Alfredo |
 | 2, 3, 4 — Comprensión, validación, faltantes y duplicados | ✅ Terminado | Alfredo |
-| 5, 6, 7 — Descriptivo, temporal y comparación | ⏳ Pendiente | — |
-| 8, 9, 10 — Visualizaciones, ACF/PACF y conclusiones | ⏳ Pendiente | — (10 revisada por los tres) |
+| 5, 6, 7 — Descriptivo, temporal y comparación | ✅ Terminado | Marco |
+| 8, 9, 10 — Visualizaciones, ACF/PACF y conclusiones | ✅ Terminado | Mario (10 revisada por los tres) |
+
+**Parte 1 (EDA) terminada e integrada a `main`.**
 
 El detalle (funciones para cargar los datos limpios, decisiones vigentes y hallazgos pendientes para cada sección)
 está en la sección **"4. Estado del avance"** de [CLAUDE.md](CLAUDE.md) y en [docs/DECISIONES.md](docs/DECISIONES.md).
@@ -138,9 +140,9 @@ En VSCode abrir `notebooks/01_exploratory_data_analysis.ipynb`, seleccionar el k
 
 ## Entregables
 
-- [ ] Enlace al repositorio de GitHub con la estructura de cookiecutter.
-- [ ] Notebook `01_exploratory_data_analysis.ipynb` ejecutado, con gráficas e interpretaciones escritas.
-- [ ] Screenshots del *pull* de cada integrante del equipo.
+- [x] Enlace al repositorio de GitHub con la estructura de cookiecutter.
+- [x] Notebook `01_exploratory_data_analysis.ipynb` ejecutado, con gráficas e interpretaciones escritas.
+- [x] Screenshots del *pull* de cada integrante del equipo.
 
 ---
 
@@ -174,3 +176,11 @@ En VSCode abrir `notebooks/01_exploratory_data_analysis.ipynb`, seleccionar el k
     ├── modeling           <- Entrenamiento y predicción (etapas futuras)
     └── plots.py           <- Funciones de visualización
 ```
+
+## Proyecto 2 — Pipeline Predict Future Sales
+
+Los notebooks 02–05 cubren exploración de características, preprocesamiento, entrenamiento e inferencia. La ejecución conservada comparó 15 configuraciones en meses 0–26 / 27–33. LightGBM configuración 2 obtuvo RMSE 0.824990 y fue reajustado con meses 0–33. El notebook 05 generó 214,200 predicciones para el mes 34.
+
+Entregables: `models/pipeline_preprocesamiento.pkl`, `models/pipeline_preprocesamiento_final.pkl`, `models/pipeline_completo.pkl`, `reports/comparacion_modelos.csv` y `reports/submission.csv`. La preparación histórica se realiza en `construir_tabla_modelo()` antes del pipeline serializado. Véanse las limitaciones de validación en el notebook 04. No se dispone de puntuación oficial de Kaggle.
+
+Para reproducir, consultar `LEEME_EJECUCION.md`. No es necesario reentrenar para consultar los resultados guardados. No versionar `.venv` ni los datos crudos; los dos CSV de resultados sí se incluyen en la entrega.
