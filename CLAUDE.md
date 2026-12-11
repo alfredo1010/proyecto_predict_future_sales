@@ -3,7 +3,8 @@
 Este archivo lo lee Claude Code automáticamente al abrir el proyecto. Contiene el **enunciado completo**
 de las dos fases del proyecto (fuente oficial, transcrita de los PDF del curso) y las **reglas de trabajo del equipo**:
 - **Proyecto #1 — EDA:** secciones 2 a 4 de este archivo (terminado).
-- **Proyecto #2 — Pipeline de ML:** secciones 5 y 6 de este archivo (en curso).
+- **Proyecto #2 — Pipeline de ML:** secciones 5 y 6 de este archivo (terminado).
+- **Proyecto #3 — API y web app:** secciones 7 y 8 de este archivo (en curso; lo realiza Alfredo).
 Todo el equipo trabaja con Claude Code dentro de VSCode, cada integrante en su propia rama.
 
 Archivos de contexto del proyecto:
@@ -91,8 +92,8 @@ y no contradigas una decisión registrada sin señalarlo explícitamente.
 │   ├── 01_exploratory_data_analysis.ipynb   <- Notebook entregable del EDA (Proyecto #1)
 │   ├── 02_feature_exploration.ipynb         <- Proyecto #2, punto 1: selección de lags y transformaciones
 │   ├── 03_feature_creation.ipynb            <- Proyecto #2, punto 2: pipeline de preprocesamiento (.pkl)
-│   ├── 04_model_training_n_tunning.ipynb    <- Proyecto #2, punto 3 (pendiente)
-│   └── 05_inference_calculation.ipynb       <- Proyecto #2, punto 4 (pendiente)
+│   ├── 04_model_training_n_tunning.ipynb    <- Proyecto #2, punto 3: 15 modelos, gana LightGBM (.pkl completo)
+│   └── 05_inference_calculation.ipynb       <- Proyecto #2, punto 4: predicciones (reports/submission.csv)
 ├── reports/figures/         <- Figuras exportadas
 ├── references/              <- Diccionarios de datos, material de apoyo
 ├── models/                  <- Proyecto #2: archivos .pkl de los pipelines
@@ -102,6 +103,7 @@ y no contradigas una decisión registrada sin señalarlo explícitamente.
     ├── features.py          <- Construcción de variables
     ├── plots.py             <- Funciones de visualización
     ├── transformers.py      <- Proyecto #2: transformadores propios del pipeline (Mapper, etc.)
+    ├── exportar_proyecto3.py <- Proyecto #3: datos ligeros y contrato de entrada para el API y la web app
     └── modeling/            <- (etapas futuras) entrenamiento y predicción
 ```
 
@@ -411,11 +413,11 @@ Defina todo el proceso de entrenamiento y selección de modelos:
 |---|---|---|---|---|
 | 1 | `02_feature_exploration.ipynb` | ✅ Terminado y ejecutado | Alfredo | DEC-015, DEC-016 |
 | 2 | `03_feature_creation.ipynb` | ✅ Terminado y ejecutado → `models/pipeline_preprocesamiento.pkl` | Alfredo | DEC-017 |
-| 3 | `04_model_training_n_tunning.ipynb` | ⏳ Pendiente | (por asignar) | — |
-| 4 | `05_inference_calculation.ipynb` | ⏳ Pendiente | (por asignar) | — |
+| 3 | `04_model_training_n_tunning.ipynb` | ✅ Terminado → `models/pipeline_completo.pkl` (LightGBM, RMSE 0.82499) | Marco; revisión de Mario | DEC-018, DEC-019 |
+| 4 | `05_inference_calculation.ipynb` | ✅ Terminado → `reports/submission.csv` | Marco; revisión de Mario | DEC-018, DEC-019 |
 
-**Rama del Proyecto #2: `proyecto_2_pipeline_predict`.** Todo el trabajo de los puntos 1 a 4 se sube a esta rama y,
-por ahora, **no se integra a `main`**. Validar con `git branch --show-current` antes de cada commit y push.
+**Proyecto #2 terminado e integrado a `main`** (PR #5 desde `proyecto_2_final` y PR #6 con la revisión de Mario;
+`main` en `aca8b8e`). Las ramas `proyecto_2_pipeline_predict` y `proyecto_2_final` se conservan como evidencia.
 
 ### Resultado del punto 1 (lo que necesitan los puntos 2, 3 y 4)
 La **receta completa** está en la sección **1.c** de `02_feature_exploration.ipynb`. Resumen:
@@ -445,3 +447,245 @@ La **receta completa** está en la sección **1.c** de `02_feature_exploration.i
 - **Para el notebook 04:** `Pipeline([("preprocesamiento", <pkl>), ("modelo", modelo)])`; para la predicción final,
   `sklearn.base.clone()` del pipeline completo y reajustar con los meses 0-33.
 - El notebook 03 tarda ~1.5 minutos en ejecutarse.
+
+---
+
+## 7. Enunciado del Proyecto #3 — API de predicción y web app (transcripción completa del PDF)
+
+### PROYECTO #3 — API de Predicción y Web App
+**Disponibilización del modelo de forecasting** · Dataset: Predict Future Sales (Kaggle)
+
+En esta fase el grupo deberá poner a disposición de un **equipo de negocio** el modelo desarrollado en el proyecto
+anterior. Para ello construirá un **API de predicción** que expone el pipeline completo (archivo `.pkl`) y una **web app**
+que consume ese API y además presenta un *dashboard* con la analítica de las ventas. El producto debe ayudar al
+equipo de negocio a entender el comportamiento de las ventas de las tiendas y a estimar las ventas mensuales
+(`item_cnt_month`) de un producto en una tienda.
+
+> **Uso de IA:** se permite utilizar herramientas de inteligencia artificial para desarrollar este proyecto,
+> específicamente **Claude Code dentro de VSCode**.
+
+#### Arquitectura del producto
+`1. Investigación` (proyectos #1 y #2, notebooks) → *modelo .pkl* → `2. API de predicción` (FastAPI, puerto 8000)
+← *HTTP / JSON* ← `3. Web app` (Streamlit, puerto 8501)
+
+| Pieza | Tecnología | Repositorio |
+|---|---|---|
+| Investigación | Jupyter, scikit-learn | Repositorio de los proyectos #1 y #2 (ya existente). Entrega el `.pkl` del pipeline completo |
+| API | FastAPI, Uvicorn, Pydantic | Repositorio **nuevo e independiente** |
+| Web app | Streamlit, Plotly, pandas, requests | Repositorio **nuevo e independiente** |
+
+**Importante:** la web app **no carga el modelo**; solo lo utiliza a través del API.
+
+#### 1. API de predicción
+- a. Crear un repositorio **independiente** (sugerido: `predict_future_sales_api`) con git, publicarlo en GitHub y
+  agregar el `.gitignore` necesario (entorno virtual, logs, etc.).
+- b. Crear un entorno (conda o venv) y un `requirements.txt` con **versiones fijas**. Las versiones de scikit-learn y
+  de las demás librerías del pipeline deben coincidir con las usadas en el entrenamiento.
+- c. Construir el API con **FastAPI**, **Uvicorn** y **Pydantic**. El pipeline completo se carga **una sola vez** al iniciar el API.
+  Debe poder levantarse así, con la documentación interactiva (Swagger) disponible en `/docs`:
+  ```
+  cd predict_future_sales_api
+  pip install -r requirements.txt
+  uvicorn app.main:app --reload        # http://127.0.0.1:8000
+  ```
+- d. Implementar los siguientes **endpoints**:
+
+  | Método | Ruta | Descripción |
+  |---|---|---|
+  | POST | `/predict_one_row` | Predice las ventas mensuales de **un** par tienda-producto |
+  | POST | `/predict_multiple_rows` | Predice las ventas mensuales de **1 a 1,000** pares tienda-producto |
+  | GET | `/health` | Indica que el API está activo y que el modelo fue cargado correctamente |
+
+- e. **Formato de entrada.** Un objeto JSON plano con los **mismos nombres de columna que espera el pipeline**
+  (las definidas en el proyecto anterior). Las columnas obligatorias deben venir en el JSON aunque sea con `null`
+  (el pipeline imputa los nulos); las columnas adicionales se ignoran. El grupo deberá documentar en el README
+  una tabla con cada columna de entrada: nombre, descripción, tipo y valores válidos. Ejemplo *ilustrativo* (las
+  columnas reales dependen del pipeline de cada grupo):
+  `{"shop_id": 25, "item_id": 2252, "date_block_num": 34, "item_category_id": 37, "item_price": 899.0, "lag_1": 3, "lag_2": 1, "lag_3": null}`
+- f. **Respuesta de `/predict_one_row` (200):** un JSON con el identificador único de la solicitud, la predicción y la
+  fecha y hora de la solicitud (formato `YYYY-MM-DD HH:MM:SS`):
+  `{"uuid": "d52a0ebc-db86-4a21-85a2-a0028d111b5d", "item_cnt_month": 2.37, "timestamp": "2026-12-04 20:10:36"}`
+- g. **`/predict_multiple_rows`:** recibe un **arreglo JSON** (sin llave contenedora) de 1 a 1,000 pares y devuelve
+  una lista con **un resultado por par, en el mismo orden de la entrada**, con el campo `error` en `null` o con el
+  motivo del fallo. **Una fila inválida no detiene el lote**: esa fila trae `item_cnt_month: null` y las demás se
+  predicen igual. El `timestamp` es el mismo para todo el lote. Responde `422` para todo el lote si el cuerpo no es
+  un arreglo, está vacío o tiene más de 1,000 pares.
+- h. **Errores:** `422` si falta una columna obligatoria o una columna numérica trae texto (el cuerpo trae `detail` con la
+  causa); `500` si el modelo genera un valor no numérico o infinito.
+- i. **Registro (logs):** guardar en `logs/api.log` cada solicitud con su `uuid` y las **advertencias**: categorías o IDs no
+  vistos en el entrenamiento, valores imputados y predicciones fuera del rango esperado. El API **no rechaza**
+  valores raros: advierte en el log y responde igual. Tampoco valida la coherencia entre columnas; eso le
+  corresponde a la web app.
+- j. Escribir un **README** con las instrucciones para levantar el API, un ejemplo de `curl` y cómo obtener el archivo
+  del modelo (si no se incluye en el repositorio).
+
+#### 2. Web app
+- a. Crear un repositorio **independiente** (sugerido: `predict_future_sales_webapp`) con **Streamlit**, **Plotly**,
+  **pandas** y **requests**, con versiones fijas en `requirements.txt`. Debe ejecutarse con `streamlit run app.py`
+  (puerto 8501). La URL del API se configura en `core/config.py` o con la variable de entorno `SALES_API_URL`
+  (por defecto `http://127.0.0.1:8000`). El Dashboard debe funcionar sin el API; la Predicción lo necesita corriendo.
+- b. Organizar el código en **capas**:
+  ```
+  app.py                    # Entrada: configuración de página, menú y vista activa
+  .streamlit/config.toml    # Tema claro y oscuro
+  core/config.py            # Rutas, URL del API, menú, nombres en español
+  services/data.py          # Carga de datos (con caché), filtros y agregaciones
+  services/api.py           # Cliente HTTP del API y manejo de errores
+  components/               # Menú, filtros, KPIs, gráficas, formularios
+  views/dashboard.py        # Vista Dashboard
+  views/prediccion.py       # Vista Predicción
+  data/                     # Datos agregados para el dashboard
+  ```
+  Regla de capas: `views/` arma la pantalla, `components/` dibuja piezas reutilizables, `services/` obtiene datos (archivo o
+  API) sin dibujar nada y `core/` guarda la configuración.
+- c. **Navegación:** menú en la barra lateral con dos secciones, cada una como tarjeta con ícono, nombre y una frase
+  descriptiva: **Dashboard** (analítica de las ventas históricas) y **Predicción** (estimación con el API, una o varias
+  combinaciones tienda-producto).
+- d. **Dashboard**
+  - i. **Datos:** `sales_train.csv` pesa más de 100 MB y supera el límite de archivos de GitHub. No debe subirse al
+    repositorio: generar un archivo **agregado y ligero** (por ejemplo, ventas por mes, tienda y categoría o producto) y
+    cargarlo con caché.
+  - ii. **Filtros** en una fila horizontal arriba: tienda (selección múltiple), categoría de producto (selección múltiple) y
+    rango de fechas (año o mes).
+  - iii. **KPIs:** unidades vendidas, ingresos, ventas mensuales promedio y tienda o producto con más ventas. Con filtros
+    activos, cada KPI muestra su variación porcentual contra el total.
+  - iv. **Gráficas** (una por fila y a todo el ancho), aprovechando los hallazgos del EDA: 1. evolución mensual de las ventas
+    (serie de tiempo); 2. ventas por tienda (barras ordenadas); 3. ventas por categoría y productos más vendidos (barras);
+    4. *heatmap* de ventas por tienda (o categoría) y mes; 5. estacionalidad: promedio de ventas por mes del año. Si se
+    combinan unidades e ingresos, usar dos paneles y no doble eje Y.
+  - v. Tabla desplegable con los datos filtrados.
+  - vi. Columnas y categorías con **nombres en español** para negocio. Los nombres de tienda y producto vienen en ruso en el
+    dataset original: mostrarlos junto con su ID.
+- e. **Predicción: una combinación tienda-producto**
+  - i. Formulario con todas las variables de entrada del modelo, agrupadas en **secciones plegables** (por ejemplo: tienda y
+    producto, mes a predecir, historial de ventas, precio).
+  - ii. **Controles según el tipo de variable:** continua (precio, ventas previas) → *slider* con el rango observado en los
+    datos; discreta de conteo → campo numérico con flechas; categórica o identificador (tienda, producto, categoría) → lista
+    desplegable con búsqueda (se muestra el nombre y se envía el ID).
+  - iii. Valores iniciales de una **combinación típica** (mediana de las numéricas y valor más frecuente de las categóricas).
+    Si un dato puede no existir, incluir la opción "No disponible" y enviarlo como `null`.
+  - iv. Botón **"Predecir"** que llama a `/predict_one_row` y muestra un **modal** con la predicción de ventas del mes
+    (unidades), la fecha y hora en formato `dd/mm/aaaa - HH:mm:ss` y el **UUID** de la solicitud.
+  > **Sugerencia:** si el modelo usa *lags* (ventas de meses anteriores), la app puede calcularlos automáticamente desde el
+  > histórico según la tienda, el producto y el mes elegidos, en lugar de pedirlos al usuario. Documentar la decisión tomada.
+- f. **Predicción: varias combinaciones**
+  - i. **Matriz** donde cada **fila es una variable** y cada **columna es un par tienda-producto** ("Par 1", "Par 2", ...), con
+    las mismas secciones plegables.
+  - ii. Mismos controles, salvo las variables continuas, que usan **campo numérico** (un *slider* no cabe en una columna angosta).
+  - iii. Botones **+** (agrega un par típico al final) y **-** (quita el último). De 1 a 8 pares.
+  - iv. Botón **"Predecir n pares"** que llama a `/predict_multiple_rows` y muestra un **modal con una tabla**: par,
+    predicción, fecha, UUID y, si lo hay, el error de cada fila.
+- g. **Manejo de errores:** distinguir y mostrar un mensaje claro, en español, para cada caso: el API no está corriendo
+  (error de conexión), tardó demasiado (*timeout*) o rechazó los datos (422).
+- h. **Validaciones de coherencia:** como el API no valida coherencia entre columnas, la web app deberá evitar combinaciones
+  imposibles en el formulario.
+- i. **Identidad visual:** paleta de colores sobria definida por el grupo, con **tema claro y oscuro** en
+  `.streamlit/config.toml`. Las gráficas deben ajustar su paleta al tema activo.
+
+#### 3. Convenciones y notas técnicas
+- a. Código, comentarios, textos de la interfaz y *commits* en **español**.
+- b. **PEP 8** (líneas de máximo 79 caracteres), **tipos** en parámetros y retornos y *docstrings* estilo **Google**.
+- c. Dependencias con **versión fija** (`paquete==x.y.z`) y *commits* pequeños, con título corto y viñetas.
+- d. Notas técnicas útiles:
+  - i. **Caché de datos:** cargar los datos con `@st.cache_data` evita leerlos en cada interacción, porque Streamlit vuelve a
+    ejecutar todo el script cada vez.
+  - ii. **Opción nula en una lista:** usar `None` en `st.selectbox` se confunde con "sin selección". Es más seguro usar un
+    código explícito (`"NA"`) y convertirlo a `null` al armar el JSON.
+  - iii. **Tipos serializables:** convertir los valores de pandas o numpy (`numpy.int64`) a `int` o `float` de Python antes de
+    enviarlos como JSON.
+  - iv. **Fechas:** el API responde `YYYY-MM-DD HH:MM:SS`. Para mostrar `dd/mm/aaaa - HH:mm:ss` convertir con
+    `datetime.strptime` y `strftime`.
+  - v. **pyarrow:** `st.dataframe` lo requiere. Si falla con `Symbol not found ... protobuf`, reinstalarlo con
+    `pip install --force-reinstall --no-deps pyarrow`.
+
+#### 4. Video de presentación del proyecto
+- a. Cada grupo deberá grabar un **video explicando su proyecto completo**, desde el **Proyecto #1** (EDA) hasta este
+  **Proyecto #3** (API y web app): qué se encontró en los datos, cómo se construyó el pipeline y se eligió el modelo, y cómo
+  funciona el producto final.
+- b. **Duración:** de **5 a 12 minutos** como máximo.
+- c. **Todos los miembros del equipo deben presentar**, es decir, aparecer y hablar en el video.
+- d. Se recomienda incluir una demostración en vivo de la web app funcionando con el API (una predicción de una
+  combinación y otra de varias).
+
+#### Entregables
+1. Repositorio de GitHub del **API de predicción**, con README y el archivo de requerimientos.
+2. Repositorio de GitHub de la **web app**, con README y el archivo de requerimientos.
+3. Evidencia de que ambas piezas funcionan juntas: capturas de pantalla del Dashboard y de la Predicción (una y varias
+   combinaciones) con su modal de resultados.
+4. **Video** de 5 a 12 minutos explicando el proyecto completo (#1 al #3), con la participación de todos los miembros del equipo.
+
+---
+
+## 8. Estado del avance — Proyecto #3 (actualizar al terminar cada fase)
+
+**Responsable de todo el proyecto 3: Alfredo.** Se trabaja por fases; **no se empieza la siguiente sin que Alfredo lo
+indique**. Todo se queda **local** hasta que se acuerde subirlo (no se sube nada a `main` sin recomendarlo antes).
+
+| Fase | Dónde | Contenido | Estado |
+|---|---|---|---|
+| 0. Preparación | Este repositorio, rama local `proyecto_3` | Verificación del `.pkl`, contrato de entrada, datos ligeros para la web app (DEC-020) | ✅ Terminada (sin commit) |
+| 1. API | Repositorio nuevo `predict_future_sales_api` (carpeta hermana en el Escritorio) | `/health`, `/predict_one_row`, `/predict_multiple_rows`, errores, logs, README | ✅ Terminada en local (git init, sin commits ni GitHub); ver su `CLAUDE.md` |
+| 2. Web app: Dashboard | Repositorio nuevo `predict_future_sales_webapp` | Capas, temas, filtros, KPIs, 5 gráficas, tabla; funciona sin el API | ✅ Terminada en local (sin commits ni GitHub); ver su `CLAUDE.md` |
+| 3. Web app: Predicción | Mismo repositorio | Cliente del API, un par, varios pares, errores, coherencia | ✅ Terminada en local (sin commits ni GitHub); ver el `CLAUDE.md` de la web app |
+| 4. Entrega | Ambos repositorios | READMEs, capturas, documento de entregables, guion del video | ⏳ Pendiente |
+
+Repositorios (públicos): API https://github.com/alfredo1010/predict_future_sales_api · web app
+https://github.com/alfredo1010/predict_future_sales_webapp.
+
+Decisiones ya acordadas: repositorios nuevos con los nombres sugeridos, en la cuenta `alfredo1010` y **públicos**; la
+**web app calcula los lags desde el historial** (el API recibe las 15 columnas del pipeline).
+
+### Resultado de la fase 0 (lo que necesitan las fases 1 a 3)
+- **Modelo:** `models/pipeline_completo.pkl` (LightGBM). Versiones para el API: **scikit-learn 1.9.1, LightGBM 4.7.0,
+  pandas 3.1.1, numpy 2.5.4, joblib 1.6.0, Python 3.12**. En macOS, LightGBM requiere OpenMP
+  (`conda install -c conda-forge llvm-openmp` o `brew install libomp`). Prueba de humo: predice el mes 34 con diferencia 0
+  frente a `reports/submission.csv`.
+- **El `.pkl` necesita el módulo `predict_future_sales.transformers`** (clases `Mapper`, `IndicadorNulo`,
+  `ImputadorMedianaPorGrupo`, `TopeCuantil`, `CodificadorFrecuencia` y la función `a_float32`) con esa misma ruta: el API
+  debe incluirlo.
+- **Contrato de entrada** (`data/processed/proyecto3/contrato_entrada.json`): 15 columnas en el orden de
+  `feature_names_in_`; `date_block_num` opcional; todas aceptan `null`. **El API debe reordenar las columnas** (`reindex`) y
+  convertirlas a `float` antes de predecir: el paso `Mapper` asigna nombres por posición.
+- **Datos para la web app** (`python -m predict_future_sales.exportar_proyecto3` → `data/processed/proyecto3/`, ~9.6 MB):
+  `ventas_mensuales.parquet` (mes, tienda, producto, categoría, unidades, ingresos), `precios_mensuales.parquet`,
+  `catalogo_tiendas.parquet`, `catalogo_categorias.parquet`, `catalogo_productos.parquet` y `contrato_entrada.json`.
+- **Cálculo de variables en la web app** (validado: predicciones idénticas a `submission.csv`). Para un par
+  (`shop`, `item`) y un mes *m*, con `y = unidades` recortadas a [0, 20] por par y mes, y una cuadrícula formada en cada mes
+  por todas las tiendas y productos con registros:
+  - `par_lag_k` = `y(m-k, shop, item)` si la tienda y el producto tuvieron registros en *m-k* (0 si el par no vendió); si no, `null`.
+  - `item_lag_1` = suma de `y` del producto en *m-1* / número de tiendas activas en *m-1* (`null` si el producto no tuvo registros).
+  - `tienda_lag_k` = suma de `y` de la tienda en *m-k* / número de productos activos en *m-k* (`null` si la tienda no estuvo activa).
+  - `categoria_lag_k` = suma de `y` de la categoría en *m-k* / (tiendas activas × productos activos de la categoría en *m-k*).
+  - `precio_previo` = `precio_medio` del último mes anterior a *m* con ventas del producto; `meses_desde_primera_venta` =
+    *m* − primer mes del producto (`null` si no hay ventas previas).
+
+### Resultado de la fase 1 (lo que necesita la web app)
+- API en `../predict_future_sales_api` (conda `predict_future_sales_api`): `uvicorn app.main:app --reload` →
+  http://127.0.0.1:8000, Swagger en `/docs`. Detalle, decisiones y estado en su `CLAUDE.md` y `README.md`.
+- Entrada: las 15 columnas del contrato (en cualquier orden; `date_block_num` opcional; `null` permitido; números
+  estrictos: texto → 422). Salida de `/predict_one_row`: `uuid`, `item_cnt_month` (recortado a [0, 20]), `timestamp`
+  (`YYYY-MM-DD HH:MM:SS`). `/predict_multiple_rows`: lista con `fila`, `uuid`, `item_cnt_month`, `timestamp` (igual
+  para todo el lote) y `error`.
+- Verificado: predice igual que `submission.csv` (26 pruebas automáticas).
+
+### Resultado de la fase 2 (Dashboard)
+- Web app en `../predict_future_sales_webapp` (conda `predict_future_sales_webapp`): `streamlit run app.py` →
+  http://localhost:8501. Detalle, decisiones y estado en su `CLAUDE.md` y `README.md`.
+- 84 categorías traducidas al español (`data/categorias_es.csv`); paleta azul petróleo con tema claro y oscuro.
+- 17 pruebas automáticas (cálculos contra el EDA y la app con `streamlit.testing`).
+
+### Resultado de la fase 3 (Predicción)
+- La web app calcula las 15 variables desde el historial (tienda, producto y mes elegidos), las muestra editables en
+  secciones plegables y llama al API (un par → modal; hasta 8 pares → modal con tabla). Coherencia validada en la app.
+- Verificado de punta a punta: web app → API → modelo = `submission.csv`. 31 pruebas con el API encendido.
+
+### Auditoría contra el enunciado y mejoras (2026-12-11)
+- API: las solicitudes rechazadas con 422 ahora reciben `uuid` (log y respuesta). 27 pruebas.
+- Web app: lags del par con slider, categoría antes que producto, par típico sin la bolsa ni servicios (31 · 5822),
+  ayudas (ⓘ) en todas las variables, modal con frase interpretativa. 32 pruebas con el API encendido.
+- Instalación desde cero verificada en ambos repositorios (entornos nuevos solo con `requirements-dev.txt`).
+- Revisión visual con capturas de Alfredo: ejes, meses en español, botón Deploy oculto, atajos de periodo, mes como
+  lista en Predicción. Par inicial y de la guía: tienda 31 · GTA V PS3 (3732).
+- **Guía paso a paso** en Predicción (8 pasos con diagramas, gráficas, simulación con el API). Web app: 37 pruebas con
+  el API encendido.
+- Pendiente: publicación (repositorios nuevos + PR de la fase 0), capturas finales y video.

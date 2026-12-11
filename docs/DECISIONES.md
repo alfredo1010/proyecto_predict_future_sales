@@ -337,3 +337,37 @@ Registro de las decisiones del proyecto: **qué** se decidió, **quién**, **en 
   `submission.csv` idéntico (diferencia máxima 0). Ridge pasa a 0.8726-0.8740 y sigue último.
 - **Alternativas descartadas:** cambiar el notebook 03 para incluir `item_id` (contradice la comprobación B del notebook 02 y DEC-017).
 - **Estado:** Complementa a DEC-018
+
+### DEC-020 — Proyecto 3, fase 0: verificación del modelo, contrato de entrada y datos para la web app
+- **Fecha:** 2026-12-09
+- **Autor:** alfredo.mux@galileo.edu
+- **Rama:** proyecto_3 (local)
+- **Sección del enunciado:** Proyecto #3 (API y web app), preparación
+- **Decisión:**
+  - El API usará **`models/pipeline_completo.pkl`** (LightGBM, DEC-018/019) con **scikit-learn 1.9.1** y **LightGBM 4.7.0**,
+    las versiones con las que abre sin avisos y reproduce `submission.csv`. En macOS, LightGBM necesita OpenMP:
+    `conda install -c conda-forge llvm-openmp` en el entorno (o `brew install libomp`).
+  - **Contrato de entrada:** las 15 columnas de `feature_names_in_` (`date_block_num`, `shop_id`, `item_id`,
+    `item_category_id`, 9 lags, `precio_previo`, `meses_desde_primera_venta`). `date_block_num` es opcional (el pipeline lo
+    descarta); todas aceptan `null`. El API debe **reordenar las columnas** según `feature_names_in_` antes de predecir y
+    convertirlas a `float`.
+  - **La web app calcula los lags, `precio_previo` y la antigüedad desde el historial** (sugerencia del enunciado 2.e) a partir
+    de la tienda, el producto y el mes; el usuario de negocio no los escribe. El API sigue recibiendo las 15 columnas.
+  - Datos para la web app generados con `python -m predict_future_sales.exportar_proyecto3` en `data/processed/proyecto3/`
+    (no se versionan aquí; se copiarán al repositorio de la web app): `ventas_mensuales.parquet` (8.1 MB),
+    `precios_mensuales.parquet` (0.8 MB), tres catálogos (tiendas, categorías y productos, con nombres originales y mapeos
+    en español) y `contrato_entrada.json` (orden, descripción, rangos y medianas de cada columna). Se agrega `pyarrow` a
+    `requirements.txt`.
+- **Justificación:**
+  - Prueba de humo: el `.pkl` cargado predice los 214,200 pares del mes 34 con **diferencia 0** frente a `submission.csv`.
+  - El pipeline asigna nombres de columna por **posición** en el paso `Mapper`: sin reordenar, una columna faltante, extra o en
+    otro orden produce error ("Length mismatch") o, peor, columnas mal nombradas. Reordenando con `reindex` se aceptan columnas
+    en cualquier orden, columnas extra, `date_block_num` ausente, filas completamente nulas y tiendas o categorías no vistas,
+    con predicciones idénticas.
+  - Reconstrucción solo con los agregados: las 15 columnas del mes 34 coinciden con `construir_tabla_modelo()` (diferencia
+    máxima 5.2e-7 por redondeo `float32`), 0 diferencias en 300 filas de los meses 13, 25 y 33, y las predicciones finales son
+    **idénticas** a `submission.csv` en los 214,200 pares.
+- **Alternativas descartadas:** pedir los 9 lags al usuario en el formulario (impracticable para negocio); subir
+  `sales_train.csv` a la web app (más de 100 MB, lo prohíbe el enunciado); reentrenar el modelo sin el `Mapper` para relajar
+  el orden de columnas (cambiaría el modelo entregado en el proyecto 2).
+- **Estado:** Vigente

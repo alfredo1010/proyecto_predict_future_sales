@@ -184,3 +184,16 @@ Los notebooks 02–05 cubren exploración de características, preprocesamiento,
 Entregables: `models/pipeline_preprocesamiento.pkl`, `models/pipeline_preprocesamiento_final.pkl`, `models/pipeline_completo.pkl`, `reports/comparacion_modelos.csv` y `reports/submission.csv`. La preparación histórica se realiza en `construir_tabla_modelo()` antes del pipeline serializado. Véanse las limitaciones de validación en el notebook 04. No se dispone de puntuación oficial de Kaggle.
 
 Para reproducir, consultar `LEEME_EJECUCION.md`. No es necesario reentrenar para consultar los resultados guardados. No versionar `.venv` ni los datos crudos; los dos CSV de resultados sí se incluyen en la entrega.
+
+## Proyecto 3 — API de predicción y web app
+
+El modelo del proyecto 2 se pone a disposición del equipo de negocio con dos repositorios independientes:
+
+| Pieza | Repositorio | Cómo se levanta |
+|---|---|---|
+| API de predicción (FastAPI) | [predict_future_sales_api](https://github.com/alfredo1010/predict_future_sales_api) | `uvicorn app.main:app --reload` → http://127.0.0.1:8000/docs |
+| Web app (Streamlit: Dashboard + Predicción) | [predict_future_sales_webapp](https://github.com/alfredo1010/predict_future_sales_webapp) | `streamlit run app.py` → http://localhost:8501 |
+
+Este repositorio aporta el modelo (`models/pipeline_completo.pkl`) y los datos ligeros que usa la web app, generados con
+`python -m predict_future_sales.exportar_proyecto3` (ver DEC-020). Cada repositorio tiene su README con la instalación.
+
